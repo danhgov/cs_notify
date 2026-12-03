@@ -1,0 +1,30 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for CS Notify.
+ */
+
+/**
+ * Implements hook_uninstall().
+ *
+ * If this module is the site's mail backend, put back whatever was there
+ * before. Otherwise the site would be left pointing at a plugin that no
+ * longer exists.
+ */
+function cs_notify_uninstall(): void {
+  $mail_config = \Drupal::configFactory()->getEditable('system.mail');
+  $interface = $mail_config->get('interface') ?? [];
+
+  $changed = FALSE;
+  foreach ($interface as $key => $plugin_id) {
+    if ($plugin_id === 'cs_notify_mail') {
+      $interface[$key] = \Drupal::state()->get('cs_notify.previous_mail_backend', 'php_mail');
+      $changed = TRUE;
+    }
+  }
+  if ($changed) {
+    $mail_config->set('interface', $interface)->save();
+  }
+  \Drupal::state()->delete('cs_notify.previous_mail_backend');
+}

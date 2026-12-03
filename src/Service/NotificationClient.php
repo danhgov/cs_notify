@@ -86,8 +86,13 @@ class NotificationClient implements NotificationClientInterface {
       }
     }
 
+    // Ensure 'from', if provided, is a single valid email address.
+    if (isset($addresses['from']) && (!is_string($addresses['from']) || !filter_var($addresses['from'], FILTER_VALIDATE_EMAIL))) {
+      throw new \InvalidArgumentException('The "from" key must be a single, valid email address if provided.');
+    }
+
     // Ensure no other keys are present.
-    $allowed_keys = ['to', 'cc', 'bcc'];
+    $allowed_keys = ['to', 'cc', 'bcc', 'from'];
     foreach ($addresses as $key => $value) {
       if (!in_array($key, $allowed_keys)) {
         throw new \InvalidArgumentException("Unexpected key \"$key\" in addresses array.");

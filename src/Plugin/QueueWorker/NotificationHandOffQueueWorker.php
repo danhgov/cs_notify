@@ -93,6 +93,17 @@ class NotificationHandOffQueueWorker extends QueueWorkerBase implements Containe
 
     $config = $this->configFactory->get('cs_notify.settings');
 
+    $content = [
+      'subject' => $queuedEmail['subject'],
+      'body' => $queuedEmail['body'],
+      'bodyType' => $queuedEmail['body_type'],
+    ];
+    // Only send a from_email if the caller gave one, otherwise Notify uses the
+    // default sender configured in its web UI.
+    if (!empty($addresses['from'])) {
+      $content['from_email'] = $addresses['from'];
+    }
+
     $request_payload = [
       'headers' => [
         'X-Api-Key' => $config->get('api_key'),
@@ -101,11 +112,7 @@ class NotificationHandOffQueueWorker extends QueueWorkerBase implements Containe
       'json' => [
         'email' => [
           'recipients' => $recipients,
-          'content' => [
-            'subject' => $queuedEmail['subject'],
-            'body' => $queuedEmail['body'],
-            'bodyType' => $queuedEmail['body_type'],
-          ],
+          'content' => $content,
         ],
       ],
       'timeout' => $config->get('timeout'),
@@ -188,7 +195,7 @@ class NotificationHandOffQueueWorker extends QueueWorkerBase implements Containe
       $this->logger->error('Notify API @perm_or_temp fail: "@message", for email to addresses: @addresses, subject: "@subject", Notify response: "@response"', [
         '@perm_or_temp' => 'permanent',
         '@message' => $e->getMessage(),
-        '@addresses' => implode(', ', $queuedEmail['to_addresses']),
+        '@addresses' => implode(', ', $recipients['to']),
         '@subject' => $queuedEmail['subject'],
         '@response' => (string) $response->getBody(),
       ]);
@@ -198,7 +205,7 @@ class NotificationHandOffQueueWorker extends QueueWorkerBase implements Containe
       $this->logger->warning('Notify API @perm_or_temp fail: "@message", for email to addresses: @addresses, subject: "@subject", Notify response: "@response"', [
         '@perm_or_temp' => 'temporary',
         '@message' => $e->getMessage(),
-        '@addresses' => implode(', ', $queuedEmail['to_addresses']),
+        '@addresses' => implode(', ', $recipients['to']),
         '@subject' => $queuedEmail['subject'],
         '@response' => (string) $response->getBody(),
       ]);
