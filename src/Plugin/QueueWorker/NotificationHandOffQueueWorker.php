@@ -142,11 +142,11 @@ class NotificationHandOffQueueWorker extends QueueWorkerBase implements Containe
 
         // Bad errors. No sense retrying these ones.
         case 400: throw new NotifyAPIPermanentFailException('Notify rejected request: 400');
-        case 422: throw new NotifyAPIPermanentFailException(sprintf('Notify validation failure: 422, subject "%s", response: %s', [
+        case 422: throw new NotifyAPIPermanentFailException(sprintf('Notify validation failure: 422, subject "%s", response: %s',
             $queuedEmail['subject'],
-            (string) $response->getBody(),
+            (string) $response->getBody()
             // Don't include $request_payload: it contains the API key (and the email body).
-        ]));
+        ));
 
         // Something we messed up with Notify setup. Could try again later.
         case 401: throw new NotifyAPITemporaryFailException('Notify API key invalid: 401');

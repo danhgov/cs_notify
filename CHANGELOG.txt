@@ -7,6 +7,8 @@
 - Queue items from 1.0.x (`to_addresses`) are still processed.
 
 ### Fixed
+- A 422 response from Notify caused an ArgumentCountError (bad `sprintf()` call) instead of being logged.
+- Interface docs said body type `txt`; the API expects `text`.
 
 ---------
 

@@ -13,7 +13,7 @@ interface NotificationClientInterface {
                            //   or [ to => [...], cc => [...], bcc => [...] ]
     string   $subject, 
     string   $body,
-    string   $body_type = 'html'  // 'txt', 'html' or 'markdown'. See https://notify.digital.gov.bc.ca/api/docs
+    string   $body_type = 'html', // 'text', 'html' or 'markdown'. See https://notify.digital.gov.bc.ca/api/docs
   );
 
 }
