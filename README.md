@@ -40,6 +40,20 @@ This is the body of your email.
       'markdown'
     );
 ```
+An array of email addresses will all be sent in the "To:" field:
+``` ['robert@test.com', 'sally@test.com', 'fred@test.com']```
+
+If you want CC or BCC, wrap your `$addresses` array like this:
+```
+[
+  'to' => ['robert@test.com', 'sally@test.com],
+  'cc' => ['fred@test.com'],
+  'bcc' => ['secret1@test.com', 'secret2@test.com'],
+]
+```
+
+
+
 ## Under the hood
 
 ### How a send works

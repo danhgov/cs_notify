@@ -78,6 +78,19 @@ class NotificationHandOffQueueWorker extends QueueWorkerBase implements Containe
    */
   public function processItem($queuedEmail) {
 
+    // Items queued by version 1.0.x of this module used 'to_addresses' instead of 'addresses'.
+    $addresses = $queuedEmail['addresses'] ?? $queuedEmail['to_addresses'] ?? [];
+    
+    $recipients = [
+      'to' => $addresses['to'] ?? $addresses,
+    ];
+    if (!empty($addresses['cc'])) {
+      $recipients['cc'] = $addresses['cc'];
+    }
+    if (!empty($addresses['bcc'])) {
+      $recipients['bcc'] = $addresses['bcc'];
+    }
+
     $config = $this->configFactory->get('cs_notify.settings');
 
     $request_payload = [
@@ -87,9 +100,7 @@ class NotificationHandOffQueueWorker extends QueueWorkerBase implements Containe
       ],
       'json' => [
         'email' => [
-          'recipients' => [
-            'to' => $queuedEmail['to_addresses'],
-          ],
+          'recipients' => $recipients,
           'content' => [
             'subject' => $queuedEmail['subject'],
             'body' => $queuedEmail['body'],

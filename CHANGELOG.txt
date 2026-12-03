@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- CC and BCC support: `sendEmailQueued()` now takes an addresses array, either a flat list (all "To") or `['to' => [], 'cc' => [], 'bcc' => []]`.
+- Queue items from 1.0.x (`to_addresses`) are still processed.
+
+### Fixed
+
+---------
+
 ## [1.0.1] - 2026-11-19
 
 ### Added
