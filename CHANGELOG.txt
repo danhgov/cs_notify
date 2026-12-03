@@ -1,13 +1,12 @@
 # Changelog
 
-## [Unreleased]
+## [1.1.0] - 2026-12-03
 
 ### Added
 - CC and BCC support: `sendEmailQueued()` now takes an addresses array, either a flat list (all "To") or `['to' => [], 'cc' => [], 'bcc' => []]`.
 - Queue items from 1.0.x (`to_addresses`) are still processed.
 - Drupal mail plugin (`cs_notify_mail`), so any module using Drupal's mail API can send through Notify.
 - Settings form option to use Notify as the site's mail backend.
-- Optional `'from'` key in that array, sent to Notify as `from_email`.
 - `hook_uninstall()` restores the previous mail backend.
 
 ### Fixed

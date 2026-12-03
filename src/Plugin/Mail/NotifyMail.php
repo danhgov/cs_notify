@@ -102,9 +102,8 @@ class NotifyMail implements MailInterface, ContainerFactoryPluginInterface {
     $subject = trim(preg_replace('/[\r\n]+/', ' ', (string) ($message['subject'] ?? '')));
 
     try {
-      // Drupal's own From address is deliberately not passed on: it is normally
-      // the site address, which Notify may reject. Notify uses the default
-      // sender configured in its web UI.
+      // Drupal's own From address is deliberately not passed on: Notify uses 
+      // the default sender configured in its web UI.
       $addresses = ['to' => $to];
       if ($cc) {
         $addresses['cc'] = $cc;

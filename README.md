@@ -52,7 +52,7 @@ If you want CC or BCC, wrap your `$addresses` array like this:
 ]
 ```
 
-To choose the sender, add a `'from'` key (a single address, not an array) to that same wrapped array, e.g. `'from' => 'noreply@gov.bc.ca'`. It is sent to Notify as `from_email`. If you leave it out, Notify uses the default sender set in its web UI.
+From address: This is set in the Notify UI's 'settings' page.
 
 
 ## Using it as Drupal's mail backend
@@ -70,7 +70,6 @@ Things to know:
 * **HTML or plain text.** A message with `Content-Type: text/html` is sent as `html`; anything else is sent as `text`. Markdown is only available through `sendEmailQueued()`.
 * **To, Cc and Bcc are supported.** Display names (`Bob <bob@test.com>`) are dropped, because Notify only takes addresses. Invalid addresses are skipped and logged.
 * **Reply-To is not supported by the Notify API.** The header is dropped, with a warning in the log. Contact-form style mail will have replies go to the Notify sender address.
-* **From address.** Drupal's From address is _not_ passed on (it is normally the site address, which Notify may reject). Notify uses the default sender set in its web UI.
 * Other headers and attachments are not supported.
 
 ## Under the hood
@@ -96,6 +95,7 @@ Drupal adds things to 'queues', to process later. "Later" only comes when you do
   
 
 ## To do
+* Add support for attachments
 * Add support for templates
 * Add support for SMS
 

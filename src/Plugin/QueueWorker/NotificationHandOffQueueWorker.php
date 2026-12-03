@@ -98,11 +98,6 @@ class NotificationHandOffQueueWorker extends QueueWorkerBase implements Containe
       'body' => $queuedEmail['body'],
       'bodyType' => $queuedEmail['body_type'],
     ];
-    // Only send a from_email if the caller gave one, otherwise Notify uses the
-    // default sender configured in its web UI.
-    if (!empty($addresses['from'])) {
-      $content['from_email'] = $addresses['from'];
-    }
 
     $request_payload = [
       'headers' => [
