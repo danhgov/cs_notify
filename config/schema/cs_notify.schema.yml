@@ -18,3 +18,9 @@ cs_notify.settings:
     process_notify_queues_during_cron:
       type: boolean
       label: 'Process Notify queues using Drupal cron'
+
+    previous_mail_backend:
+      type: string
+      label: 'Mail backend to restore when Notify is deselected'
+      nullable: true
+      

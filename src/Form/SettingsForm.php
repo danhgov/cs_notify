@@ -4,8 +4,6 @@ namespace Drupal\cs_notify\Form;
 
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\State\StateInterface;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Configure CS Notify settings.
@@ -13,17 +11,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 class SettingsForm extends ConfigFormBase {
 
   const MAIL_PLUGIN_ID = 'cs_notify_mail';
-
-  protected StateInterface $state;
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function create(ContainerInterface $container) {
-    $instance = parent::create($container);
-    $instance->state = $container->get('state');
-    return $instance;
-  }
 
   /**
    * {@inheritdoc}
@@ -68,11 +55,22 @@ class SettingsForm extends ConfigFormBase {
       '#default_value' => $config->get('api_key'),
     ];
 
+    // $this->config() applies settings.php overrides; getEditable() does not.
+    // The checkbox must reflect what is actually stored, so that an override
+    // (e.g. a hard-coded SMTP mail-backend) can't make a saved value look unsaved.
+    $stored_mail_backend = $this->configFactory->getEditable('system.mail')->get('interface.default');
+    $effective_mail_backend = $this->config('system.mail')->get('interface.default');
+    if ($stored_mail_backend !== $effective_mail_backend) {
+      $this->messenger()->addWarning($this->t(
+        'The default mail-backend is overridden in settings.php (currently %effective), so the setting below has no effect until that override is removed.',
+        ['%effective' => $effective_mail_backend]
+      ));
+    }
     $form['use_as_mail_backend'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Send all Drupal site email through Notify'),
       '#description' => $this->t("Makes Notify the mail backend for every module that sends mail (password resets, contact forms, webforms, and so on) instead of PHP mail or SMTP. Messages are queued, so they are sent when the queues below are processed. Notify has no Reply-To support, so Reply-To headers are dropped, and attachments are not supported."),
-      '#default_value' => $this->config('system.mail')->get('interface.default') === self::MAIL_PLUGIN_ID,
+      '#default_value' => $stored_mail_backend === self::MAIL_PLUGIN_ID,
     ];
 
     $form['timeout'] = [
@@ -105,29 +103,34 @@ class SettingsForm extends ConfigFormBase {
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
 
-    $this->configFactory
-      ->getEditable('cs_notify.settings')
+    $cs_notify_settings = $this->configFactory->getEditable('cs_notify.settings');
+    $cs_notify_settings
       ->set('environment',   $form_state->getValue('environment'))
       ->set('api_key',       $form_state->getValue('api_key'))
       ->set('timeout', (int) $form_state->getValue('timeout'))
       ->set('process_notify_queues_during_cron',
-                      (bool) $form_state->getValue('process_notify_queues_during_cron'))
-      ->save();
+                      (bool) $form_state->getValue('process_notify_queues_during_cron'));
 
-    // Select (or de-select) this module as the site's mail backend.
-    $mail_config = $this->configFactory->getEditable('system.mail');
-    $current = $mail_config->get('interface.default');
+    $system_mail_config = $this->configFactory->getEditable('system.mail');
+    $current_mail_backend = $system_mail_config->get('interface.default');
     $use_notify = (bool) $form_state->getValue('use_as_mail_backend');
 
-    if ($use_notify && $current !== self::MAIL_PLUGIN_ID) {
-      // Remember what was there, so unticking the box can put it back.
-      $this->state->set('cs_notify.previous_mail_backend', $current);
-      $mail_config->set('interface.default', self::MAIL_PLUGIN_ID)->save();
+    if ($use_notify && $current_mail_backend !== self::MAIL_PLUGIN_ID) {
+      // cs_notify was requested, but is not currently the mail backend.
+      //   Remember what was there, so unticking the box can put it back,
+      //   and then switch to cs_notify.
+      $cs_notify_settings->set('previous_mail_backend', $current_mail_backend);
+      $system_mail_config->set('interface.default', self::MAIL_PLUGIN_ID);
     }
-    elseif (!$use_notify && $current === self::MAIL_PLUGIN_ID) {
-      $mail_config->set('interface.default', $this->state->get('cs_notify.previous_mail_backend', 'php_mail'))->save();
-      $this->state->delete('cs_notify.previous_mail_backend');
+    elseif (!$use_notify && $current_mail_backend === self::MAIL_PLUGIN_ID) {
+      // cs_notify was the mail backend, but is no longer requested. 
+      //   Switch back to what was there before.
+      $system_mail_config->set('interface.default', $cs_notify_settings->get('previous_mail_backend') ?: 'php_mail');
+      $cs_notify_settings->set('previous_mail_backend', NULL);
     }
+    
+    $cs_notify_settings->save();
+    $system_mail_config->save();
 
     parent::submitForm($form, $form_state);
   }

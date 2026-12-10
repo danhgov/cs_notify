@@ -13,18 +13,19 @@
  * longer exists.
  */
 function cs_notify_uninstall(): void {
+  $cs_notify_settings = \Drupal::configFactory()->getEditable('cs_notify.settings');
   $mail_config = \Drupal::configFactory()->getEditable('system.mail');
   $interface = $mail_config->get('interface') ?? [];
 
   $changed = FALSE;
   foreach ($interface as $key => $plugin_id) {
     if ($plugin_id === 'cs_notify_mail') {
-      $interface[$key] = \Drupal::state()->get('cs_notify.previous_mail_backend', 'php_mail');
+      $interface[$key] = $cs_notify_settings->get('previous_mail_backend') ?: 'php_mail';
       $changed = TRUE;
     }
   }
   if ($changed) {
     $mail_config->set('interface', $interface)->save();
   }
-  \Drupal::state()->delete('cs_notify.previous_mail_backend');
+  $cs_notify_settings->set('previous_mail_backend', NULL)->save();
 }
